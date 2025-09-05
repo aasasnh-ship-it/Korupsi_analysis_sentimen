@@ -331,7 +331,7 @@ st.markdown(
 )
 
 st.markdown(
-    "<h1 class='main-title'>Klasifikasi Unggahan Terkait Isu Korupsi dan <br> Perbandingan Algoritma <span style='color:#1560BD;'>Naive Bayes Classifier dan Support Vector Machine (SVM)</span></h1>",
+    "<h1 class='main-title'>Klasifikasi Unggahan Terkait Isu Korupsi dan <br> Perbandingan Algoritma <span style='color:#77BEF0;'>Naive Bayes Classifier dan Support Vector Machine (SVM)</span></h1>",
     unsafe_allow_html=True
 )
 
@@ -340,7 +340,7 @@ tab1, tab_sentimen_tahun, tab2, tab3, tab4 = st.tabs(["Distribusi Data", "Sentim
 
 # --- Tab 1: Distribusi Data ---
 with tab1:
-    st.header("Distribusi Data: Label & Pembagian Train/Test")
+    st.header("Distribusi Data")
 
     col_left_content, col_split_info = st.columns([1, 1])
 
@@ -372,15 +372,15 @@ with tab1:
         table_html += "</tbody></table>"
         st.markdown(table_html, unsafe_allow_html=True)
 
-        st.subheader("Diagram Pie Distribusi Label Keseluruhan") 
+
         fig_plotly_pie = px.pie(label_counts_df,
                                  names='Label',
                                  values='Jumlah Data',
                                  title='PIE CHART Distribusi Label Keseluruhan',
                                  color_discrete_sequence=sns.color_palette('viridis', n_colors=len(label_counts_df)).as_hex(),
                                  hole=0.3,
-                                 height=450,
-                                 width=450
+                                 height=600,
+                                 width=600
                                  )
         fig_plotly_pie.update_traces(textinfo='percent', textfont_color='white', marker=dict(line=dict(color='#000000', width=1)))
         fig_plotly_pie.update_layout(
@@ -421,34 +421,30 @@ with tab1:
         st.subheader("Distribusi Label Data Uji")
         y_test_labels = pd.Series(y_test).map(label_mapping)
         fig_test_bar, ax_test_bar = plt.subplots(figsize=(6, 4))
-        fig_test_bar.patch.set_facecolor('white')
-        ax_test_bar.set_facecolor('white')
+        fig_test_bar.patch.set_facecolor('#0E1117')
+        ax_test_bar.set_facecolor('#1E1E1E')
         sns.countplot(x=y_test_labels, ax=ax_test_bar, palette='viridis')
-        ax_test_bar.set_title(f'Distribusi Label Data Uji (Total: {test_count})', color='black', fontsize=12)
+        ax_test_bar.set_title(f'Distribusi Label Data Uji (Total: {test_count})', color='white', fontsize=11)
         ax_test_bar.set_xlabel('')
-        ax_test_bar.set_ylabel('Jumlah Data', color='black')
-        ax_test_bar.tick_params(axis='x', colors='black')
-        ax_test_bar.tick_params(axis='y', colors='black')
-        ax_test_bar.spines['bottom'].set_color('black')
-        ax_test_bar.spines['left'].set_color('black')
+        ax_test_bar.set_ylabel('Jumlah Data', color='white')
+        ax_test_bar.tick_params(axis='x', colors='white')
+        ax_test_bar.tick_params(axis='y', colors='white')
+        ax_test_bar.spines['bottom'].set_color('white')
+        ax_test_bar.spines['left'].set_color('white')
         ax_test_bar.spines['top'].set_visible(False)
         ax_test_bar.spines['right'].set_visible(False)
         for p in ax_test_bar.patches:
             ax_test_bar.annotate(f'{int(p.get_height())}', (p.get_x() + p.get_width() / 2., p.get_height()),
-                                 ha='center', va='center', xytext=(0, 10), textcoords='offset points', color='black')
+                                 ha='center', va='center', xytext=(0, 10), textcoords='offset points', color='white')
         st.pyplot(fig_test_bar)
-
-    st.info("Data telah berhasil dimuat dan dibagi menjadi set pelatihan dan pengujian, memastikan pengambilan sampel bertingkat untuk distribusi kelas yang seimbang.")
 
     # --- BAGIAN VISUALISASI PENYEIMBANGAN DATA DENGAN SMOTE ---
     st.markdown("---")
-    st.header("Visualisasi Penyeimbangan Data Menggunakan SMOTE")
-    st.info("SMOTE (Synthetic Minority Over-sampling Technique) digunakan untuk mengatasi ketidakseimbangan kelas pada data latih dengan menghasilkan sampel baru untuk kelas minoritas.")
+    st.header("Visualisasi Penyeimbangan Data Latih Menggunakan SMOTE")
 
     col_before_smote, col_after_smote = st.columns(2)
 
     with col_before_smote:
-        st.subheader("Distribusi Label Data Latih Sebelum SMOTE")
         train_label_before_dist = pd.Series(y_train).value_counts().sort_index()
         train_label_before_df = pd.DataFrame({
             'Label': train_label_before_dist.index.map(label_mapping),
@@ -465,7 +461,6 @@ with tab1:
         st.plotly_chart(fig_before_smote, use_container_width=True)
 
     with col_after_smote:
-        st.subheader("Distribusi Label Data Latih Sesudah SMOTE")
         train_label_after_dist = pd.Series(y_train_smote).value_counts().sort_index()
         train_label_after_df = pd.DataFrame({
             'Label': train_label_after_dist.index.map(label_mapping),
@@ -520,8 +515,6 @@ with tab_sentimen_tahun:
 
     df_sentiment_per_year['year'] = df_sentiment_per_year['year'].astype(str)
 
-    st.subheader("Diagram Batang Sentimen per Tahun")
-
     fig_year_sentiment = px.bar(
         df_sentiment_per_year,
         x='year',
@@ -550,16 +543,13 @@ with tab_sentimen_tahun:
     df_sentiment_per_year_display = df_sentiment_per_year.set_index('year')
     st.dataframe(df_sentiment_per_year_display, use_container_width=True)
     
-    st.info("Data sentimen per tahun di atas dimasukkan secara manual sesuai permintaan Anda.")
-
 # --- END: TAB BARU "Sentimen per Tahun" ---
 
 
 # --- Tab 2: Kata Populer & Wordcloud ---
 with tab2:
-    st.header("Kata Populer & Wordcloud")
 
-    st.markdown("<h3 style='text-align: left; color: white;'>Kata-kata Paling Populer</h3>", unsafe_allow_html=True)
+    st.markdown("<h3 style='text-align: left; color: white;'>kata Paling Populer</h3>", unsafe_allow_html=True)
     
     list_stopwords_indo = set(stopwords.words('indonesian'))
 
@@ -701,7 +691,6 @@ with tab2:
 # --- Tab 3: Performa Model ---
 with tab3:
     st.header("Perbandingan Performa Model pada Data Latih dan Data Uji")
-    st.info("Metrik performa dihitung untuk mengevaluasi seberapa baik model belajar (data latih) dan menggeneralisasi (data uji).")
 
     best_model_gnb = st.session_state['best_model_gnb']
     best_model_svm = st.session_state['best_model_svm']
@@ -847,12 +836,9 @@ with tab3:
         plt.tight_layout()
         st.pyplot(fig_svm_metrics)
 
-    st.success("Perbandingan performa model pada data latih dan data uji telah ditampilkan.")
-
     st.markdown("---")
 
     st.subheader("Kesimpulan Performa Model Keseluruhan")
-    st.info("Berikut adalah ringkasan performa model Naive Bayes Classifier dan Support Vector Machine pada data uji.") 
 
     summary_data = {
         'Model': ['Naive Bayes Classifier', 'Support Vector Machine'], 
@@ -957,7 +943,6 @@ with tab4:
     st.markdown("---")
 
     st.subheader("Tabel Hasil Prediksi Data Uji")
-    st.info("Berikut adalah sampel data uji beserta label aktual dan prediksi dari kedua model.")
 
     df_results = df_test_display.copy()
     df_results['True Label'] = df_results['label'].map({0: 'Negatif', 1: 'Positif'})
@@ -977,7 +962,6 @@ with tab4:
     st.markdown("---")
 
     st.subheader("Kesimpulan Performa Model Keseluruhan pada Data Uji")
-    st.info("Ringkasan metrik performa utama untuk setiap model pada data uji.")
 
     accuracy_gnb_test_final = accuracy_score(y_test, y_pred_nb)
     precision_gnb_test_final = precision_score(y_test, y_pred_nb, average='weighted', zero_division=0)
@@ -1013,6 +997,4 @@ with tab4:
         'F1-Score (Test)': "{:.4f}"
     }).apply(highlight_best_model_final, axis=1), use_container_width=True)
 
-    st.markdown(f"**Kesimpulan Akhir:** Berdasarkan metrik performa pada data uji, model **{best_model_name_final}** menunjukkan kinerja yang paling optimal.")
-    
-    st.success("Evaluasi model secara rinci telah selesai.")
+    st.markdown(f"**Kesimpulan Akhir:** Berdasarkan metrik performa pada data uji, model **{best_model_name_final}** menunjukkan kinerja yang paling optimal.") 
